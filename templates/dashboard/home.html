@@ -1,0 +1,257 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard — StudyBuddy AI{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4 px-3 px-md-4">
+
+    <!-- Quote Banner -->
+    <div class="quote-card mb-4 fade-up">
+        <div class="quote-text">{{ quote.quote }}</div>
+        <div class="quote-author">— {{ quote.author }}</div>
+    </div>
+
+    <!-- Stat Row -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="stat-card card-gradient fade-up">
+                <div class="stat-icon">🎯</div>
+                <div class="stat-value">{{ sessions_today_done }}/{{ sessions_today_total }}</div>
+                <div class="stat-label">Today's Sessions</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card card-gradient-cool fade-up" style="animation-delay:.08s">
+                <div class="stat-icon">⏰</div>
+                <div class="stat-value">{{ weekly_hours }}h</div>
+                <div class="stat-label">Studied This Week</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card card-gradient-green fade-up" style="animation-delay:.16s">
+                <div class="stat-icon">⭐</div>
+                <div class="stat-value">{{ student.total_points }}</div>
+                <div class="stat-label">Total Points</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card card-gradient-warm fade-up" style="animation-delay:.24s">
+                <div class="stat-icon">🔥</div>
+                <div class="stat-value">{{ student.streak_days }}</div>
+                <div class="stat-label">Day Streak</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- LEFT COLUMN -->
+        <div class="col-lg-8">
+
+            <!-- Today's Sessions -->
+            <div class="card mb-4 fade-up">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <!-- prettier-ignore -->
+                    <span><i class="bi bi-calendar-check-fill me-2" style="color:var(--primary)"></i>Today's Plan — {{
+                        today|date:"l, F d" }}</span>
+                    <a href="{% url 'planner:generate' %}" class="btn btn-primary btn-sm">
+                        <i class="bi bi-magic me-1"></i>{% if timetable %}Regenerate{% else %}Generate{% endif %}
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if today_sessions %}
+                    {% for session in today_sessions %}
+                    <div
+                        class="session-item {% if session.is_completed %}completed{% endif %} d-flex align-items-center justify-content-between">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="dynamic-color rounded-circle" data-color="{{ session.subject.color }}"
+                                style="width:10px;height:10px;flex-shrink:0">
+                            </div>
+                            <div>
+                                <div class="fw-600" style="font-weight:600">{{ session.subject.name }}</div>
+                                <div class="text-muted" style="font-size:0.82rem">
+                                    <!-- prettier-ignore -->
+                                    {% if session.start_time %}{{ session.start_time|time:"g:i A" }} · {% endif %}{{
+                                    session.duration_hours }}h{% if session.notes %} · {{ session.notes }}{% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        <a href="{% url 'planner:complete_session' session.id %}"
+                            class="btn btn-sm {% if session.is_completed %}btn-success{% else %}btn-outline-primary{% endif %} complete-btn"
+                            data-session="{{ session.id }}" data-ajax="true">
+                            <i
+                                class="bi bi-{% if session.is_completed %}check-circle-fill{% else %}circle{% endif %}"></i>
+                            {{ session.is_completed|yesno:"Done,Mark Done" }}
+                        </a>
+                    </div>
+                    {% endfor %}
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="bi bi-calendar3" style="font-size:3rem;opacity:0.2"></i>
+                        <p class="mt-3 text-muted">No sessions planned for today.</p>
+                        <a href="{% url 'planner:generate' %}" class="btn btn-primary">
+                            <i class="bi bi-magic me-2"></i>Generate AI Timetable
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Weekly Chart -->
+            <div class="card fade-up">
+                <div class="card-header"><i class="bi bi-bar-chart-fill me-2" style="color:var(--primary)"></i>Study
+                    Hours — Last 7 Days</div>
+                <div class="card-body">
+                    <canvas id="weekChart" height="120"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN -->
+        <div class="col-lg-4">
+            <!-- Subject Progress -->
+            <div class="card mb-4 fade-up">
+                <div class="card-header"><i class="bi bi-book-fill me-2" style="color:var(--primary)"></i>Subject
+                    Progress</div>
+                <div class="card-body">
+                    {% if subjects %}
+                    {% for item in subjects %}
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span class="fw-600" style="font-weight:600;font-size:0.9rem">{{ item.subject.name }}</span>
+                            <!-- prettier-ignore -->
+                            <span class="text-muted" style="font-size:0.8rem">{{ item.done }}/{{ item.total }} topics ·
+                                {{ item.percentage }}%</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar" data-width="{{ item.percentage }}"
+                                data-bgcolor="{{ item.subject.color }}"></div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                    <a href="{% url 'planner:progress' %}" class="btn btn-outline-primary w-100 btn-sm mt-2">View Full
+                        Progress →</a>
+                    {% else %}
+                    <div class="text-center text-muted py-3">
+                        <a href="{% url 'users:add_subject' %}">Add subjects to track progress</a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Recent Quiz Results -->
+            <div class="card mb-4 fade-up">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span><i class="bi bi-patch-check-fill me-2" style="color:var(--primary)"></i>Recent Quizzes</span>
+                    <a href="{% url 'quiz:generate' %}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i></a>
+                </div>
+                <div class="card-body p-0">
+                    {% if recent_attempts %}
+                    <ul class="list-group list-group-flush" style="border-radius:0 0 var(--radius) var(--radius)">
+                        {% for attempt in recent_attempts %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center"
+                            style="background:var(--card-bg);border-color:var(--border)">
+                            <div>
+                                <div class="fw-600" style="font-weight:600;font-size:0.9rem">{{
+                                    attempt.quiz.topic|truncatechars:28 }}</div>
+                                <div class="text-muted" style="font-size:0.78rem">{{ attempt.completed_at|date:"M d" }}
+                                </div>
+                            </div>
+                            <span class="badge rounded-pill px-3" style="background:var(--gradient);color:white">
+                                {{ attempt.percentage|floatformat:0 }}% · {{ attempt.grade }}
+                            </span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <div class="text-center py-4 text-muted">
+                        <a href="{% url 'quiz:generate' %}">Take your first quiz →</a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Mini Leaderboard -->
+            <div class="card fade-up">
+                <div class="card-header"><i class="bi bi-trophy-fill me-2" style="color:#f6c90e"></i>Top Students</div>
+                <div class="card-body py-2">
+                    {% for s in leaderboard|slice:":5" %}
+                    <div class="leaderboard-item {% if s == student %}is-me{% endif %}">
+                        <span class="rank-badge rank-{{ forloop.counter }}">
+                            {% if forloop.counter == 1 %}🥇
+                            {% elif forloop.counter == 2 %}🥈
+                            {% elif forloop.counter == 3 %}🥉
+                            {% else %}#{{ forloop.counter }}
+                            {% endif %}
+                        </span>
+                        <div class="avatar avatar-sm">{{ s.username|make_list|first|upper }}</div>
+                        <div class="flex-grow-1">
+                            <div class="fw-600" style="font-weight:600;font-size:0.88rem">
+                                {{ s.username }}
+                                {% if s == student %}
+                                <span class="badge rounded-pill"
+                                    style="font-size:0.65rem;background:var(--gradient);color:white">You</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <span class="fw-700" style="font-weight:700;color:var(--primary)">{{ s.total_points }}</span>
+                    </div>
+                    {% endfor %}
+                    <a href="{% url 'dashboard:leaderboard' %}" class="btn btn-outline-primary w-100 btn-sm mt-2">Full
+                        Leaderboard →</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Weekly bar chart
+    const chartEl = document.getElementById('weekChart');
+    if (chartEl) {
+        const labels = JSON.parse(chartEl.dataset.labels || '[]');
+        const values = JSON.parse(chartEl.dataset.values || '[]');
+        new Chart(chartEl.getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Hours Studied',
+                    data: values,
+                    backgroundColor: 'rgba(102,126,234,0.25)',
+                    borderColor: '#667eea',
+                    borderWidth: 2,
+                    borderRadius: 8,
+                    borderSkipped: false,
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { grid: { display: false }, ticks: { color: getComputedStyle(document.documentElement).getPropertyValue('--text-muted') } },
+                    y: { grid: { color: 'rgba(150,150,150,0.1)' }, ticks: { color: getComputedStyle(document.documentElement).getPropertyValue('--text-muted') }, beginAtZero: true }
+                }
+            }
+        });
+    }
+
+    // AJAX session complete
+    document.querySelectorAll('.complete-btn[data-ajax]').forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+            e.preventDefault();
+            const sessionId = btn.dataset.session;
+            const res = await fetch(`/planner/session/${sessionId}/complete/`, {
+                headers: { 'X-Requested-With': 'XMLHttpRequest', 'X-CSRFToken': getCookie('csrftoken') }
+            });
+            const data = await res.json();
+            if (data.status === 'ok' || data.completed !== undefined) {
+                const isDone = data.completed ?? data.is_completed;
+                btn.className = isDone ? 'btn btn-sm btn-success complete-btn' : 'btn btn-sm btn-outline-primary complete-btn';
+                btn.innerHTML = isDone ? '<i class="bi bi-check-circle-fill"></i> Done' : '<i class="bi bi-circle"></i> Mark Done';
+                btn.closest('.session-item')?.classList.toggle('completed', isDone);
+            }
+        });
+    });
+</script>
+{% endblock %}

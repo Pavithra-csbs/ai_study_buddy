@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% block title %}Quiz Results — StudyBuddy AI{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width:780px">
+    <!-- Score Banner -->
+    {% if attempt.percentage >= 80 %}
+    {% with bg="card-gradient-green" emoji="🏆" msg="Excellent work!" %}
+    {% elif attempt.percentage >= 60 %}
+    {% with bg="card-gradient" emoji="👍" msg="Good effort!" %}
+    {% else %}
+    {% with bg="card-gradient-warm" emoji="📚" msg="Keep studying!" %}
+    {% endif %}
+    <div class="card mb-4 {% if attempt.percentage >= 80 %}card-gradient-green{% elif attempt.percentage >= 60 %}card-gradient{% else %}card-gradient-warm{% endif %}"
+        style="border:none">
+        <div class="card-body text-center py-4">
+            <div style="font-size:3.5rem;margin-bottom:0.5rem">
+                {% if attempt.percentage >= 80 %}🏆
+                {% elif attempt.percentage >= 60 %}👍
+                {% else %}📚
+                {% endif %}
+            </div>
+            <h2 class="fw-800 mb-1" style="font-weight:800;font-size:2.5rem">{{ attempt.percentage|floatformat:0 }}%
+            </h2>
+            <div class="mb-1" style="font-size:1.1rem;opacity:0.9">
+                <!-- prettier-ignore -->
+                {{ attempt.score }} / {{ attempt.total_questions }} correct · Grade: <strong>{{ attempt.grade
+                    }}</strong>
+            </div>
+            <div style="opacity:0.8;font-size:0.9rem">
+                ⏱ {% if attempt.time_taken_seconds %}{{ attempt.time_taken_seconds|floatformat:0 }}s taken{% endif %} ·
+                {% if attempt.percentage >= 80 %}Excellent work!
+                {% elif attempt.percentage >= 60 %}Good effort!
+                {% else %}Keep studying!
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Question Review -->
+    <div class="card mb-4">
+        <div class="card-header"><i class="bi bi-card-checklist me-2" style="color:var(--primary)"></i>Answer Review
+        </div>
+        <div class="card-body">
+            {% for response in responses %}
+            <div class="mb-4 pb-4" style="border-bottom:1px solid var(--border)">
+                <div class="d-flex gap-2 align-items-start mb-2">
+                    <!-- prettier-ignore -->
+                    <div class="d-flex align-items-center justify-content-center rounded-circle flex-shrink-0"
+                        data-bgcolor="{% if response.is_correct %}rgba(67,233,123,0.2){% else %}rgba(245,87,108,0.15){% endif %}"
+                        data-color="{% if response.is_correct %}#38a169{% else %}#e53e3e{% endif %}"
+                        style="width:30px;height:30px;font-size:0.85rem;font-weight:700">
+                        {{ forloop.counter }}
+                    </div>
+                    <div class="fw-600" style="font-weight:600">{{ response.question.text }}</div>
+                </div>
+                {% for letter, opt in response.question.get_options.items %}
+                <!-- prettier-ignore -->
+                <div class="d-flex align-items-center gap-2 p-2 mb-1 rounded"
+                    data-bgcolor="{% if letter == response.question.correct_option %}rgba(67,233,123,0.12){% elif letter == response.selected_option and not response.is_correct %}rgba(245,87,108,0.1){% else %}transparent{% endif %}"
+                    style="border-radius:8px">
+                    <span class="fw-700"
+                        data-color="{% if letter == response.question.correct_option %}#38a169{% elif letter == response.selected_option and not response.is_correct %}#e53e3e{% else %}var(--text-muted){% endif %}"
+                        style="min-width:18px">{{ letter }}.</span>
+                    <span style="font-size:0.9rem">{{ opt }}</span>
+                    {% if letter == response.question.correct_option %}
+                    <span class="ms-auto"><i class="bi bi-check-circle-fill" style="color:#38a169"></i></span>
+                    {% elif letter == response.selected_option and not response.is_correct %}
+                    <span class="ms-auto"><i class="bi bi-x-circle-fill" style="color:#e53e3e"></i></span>
+                    {% endif %}
+                </div>
+                {% endfor %}
+                {% if response.question.explanation %}
+                <div class="mt-2 p-2 rounded" style="background:rgba(102,126,234,0.08);font-size:0.85rem">
+                    <i class="bi bi-lightbulb-fill me-1" style="color:var(--primary)"></i>{{
+                    response.question.explanation }}
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="d-flex gap-3 justify-content-center">
+        <a href="{% url 'quiz:generate' %}" class="btn btn-primary"><i class="bi bi-magic me-2"></i>New Quiz</a>
+        <a href="{% url 'quiz:home' %}" class="btn btn-outline-primary">Quiz Hub</a>
+        <a href="{% url 'dashboard:home' %}" class="btn btn-outline-primary">Dashboard</a>
+    </div>
+</div>
+{% endblock %}

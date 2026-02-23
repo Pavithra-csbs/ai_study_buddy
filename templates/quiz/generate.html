@@ -1,0 +1,70 @@
+﻿{% extends 'base.html' %}
+{% block title %}Generate Quiz — StudyBuddy AI{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width:640px">
+    <a href="{% url 'quiz:home' %}" class="btn btn-link text-muted p-0 mb-3"><i class="bi bi-arrow-left me-1"></i>
+        Back</a>
+    <div class="card">
+        <div class="card-header"><i class="bi bi-magic me-2" style="color:var(--primary)"></i>Generate AI Quiz</div>
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label fw-600" style="font-weight:600">Subject</label>
+                    <select name="subject_id" class="form-select" id="subjectSelect">
+                        <option value="">-- Custom Subject --</option>
+                        {% for sub in subjects %}
+                        <option value="{{ sub.id }}">{{ sub.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-600" style="font-weight:600">Topic / Chapter <span
+                            class="text-danger">*</span></label>
+                    <input type="text" name="topic" class="form-control"
+                        placeholder="e.g. Photosynthesis, Newton's Laws, Quadratic Equations" required>
+                    <div class="form-text">Be specific — better topics generate sharper questions</div>
+                </div>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label fw-600" style="font-weight:600">Number of Questions</label>
+                        <select name="num_questions" class="form-select">
+                            <option value="3">3 — Quick Check</option>
+                            <option value="5" selected>5 — Standard</option>
+                            <option value="10">10 — Full Test</option>
+                            <option value="15">15 — Deep Dive</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-600" style="font-weight:600">Difficulty</label>
+                        <select name="difficulty" class="form-select">
+                            <option value="easy">🟢 Easy</option>
+                            <option value="medium" selected>🟡 Medium</option>
+                            <option value="hard">🔴 Hard</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 py-2" id="generateBtn">
+                    <i class="bi bi-magic me-2"></i>Generate Quiz
+                </button>
+            </form>
+        </div>
+    </div>
+    <div class="alert alert-info mt-3">
+        <i class="bi bi-info-circle-fill me-2"></i>
+        <strong>Tip:</strong> Quiz is generated using AI. If no API key is configured, smart rule-based questions are
+        used instead.
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    document.querySelector('form')?.addEventListener('submit', function () {
+        const btn = document.getElementById('generateBtn');
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Generating…';
+        btn.disabled = true;
+    });
+</script>
+{% endblock %}

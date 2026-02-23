@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+{% block title %}Progress — StudyBuddy AI{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4 px-3 px-md-4">
+    <h4 class="fw-700 mb-4" style="font-weight:700;font-family:'Poppins',sans-serif">
+        <i class="bi bi-graph-up-arrow me-2" style="color:var(--primary)"></i>Study Progress
+    </h4>
+
+    <!-- Weekly Chart -->
+    <div class="card mb-4">
+        <div class="card-header"><i class="bi bi-bar-chart-line-fill me-2" style="color:var(--primary)"></i>Hours
+            Studied — This Week</div>
+        <div class="card-body">
+            <canvas id="progressChart" height="100"></canvas>
+            {{ chart_labels|json_script:"chart-labels" }}
+            {{ chart_data|json_script:"chart-data" }}
+            </canvas>
+        </div>
+    </div>
+
+    <!-- Subject topic progress -->
+    <div class="card mb-4">
+        <div class="card-header"><i class="bi bi-book-fill me-2" style="color:var(--primary)"></i>Topic Completion by
+            Subject</div>
+        <div class="card-body">
+            {% if subject_progress %}
+            <div class="row g-4">
+                {% for item in subject_progress %}
+                <div class="col-md-6">
+                    <div class="card h-100" data-bordercolor="{{ item.subject.color }}" style="border-left: 4px solid">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <h6 class="fw-700 mb-0" style="font-weight:700">{{ item.subject.name }}</h6>
+                                <a href="{% url 'planner:topics' item.subject.id %}"
+                                    class="btn btn-sm btn-outline-primary">Manage Topics</a>
+                            </div>
+                            <div class="d-flex justify-content-between mb-1">
+                                <span class="text-muted" style="font-size:0.85rem">
+                                    {{ item.topics_done }} of {{ item.topics_total }} topics done
+                                </span>
+                                <span class="fw-700" data-color="{{ item.subject.color }}" style="font-weight:700">
+                                    {{ item.percentage }}%
+                                </span>
+                            </div>
+                            <div class="progress mb-2">
+                                <div class="progress-bar" data-width="{{ item.percentage }}"
+                                    data-bgcolor="{{ item.subject.color }}"></div>
+                            </div>
+                            {% if item.subject.exam_date %}
+                            <div class="text-muted" style="font-size:0.78rem">
+                                📅 Exam: {{ item.subject.exam_date|date:"M d, Y" }}
+                                ({{ item.subject.days_until_exam }} days)
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="text-center py-4 text-muted">
+                <a href="{% url 'users:add_subject' %}">Add subjects to track progress →</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Weekly Report Table -->
+    <div class="card">
+        <div class="card-header"><i class="bi bi-table me-2" style="color:var(--primary)"></i>This Week's Daily Report
+        </div>
+        <div class="card-body p-0">
+            {% if week_reports %}
+            <div class="table-responsive">
+                <table class="table mb-0" style="color:var(--text)">
+                    <thead style="background:rgba(102,126,234,0.06)">
+                        <tr>
+                            <th class="px-4 py-3">Date</th>
+                            <th>Sessions Done</th>
+                            <th>Hours Studied</th>
+                            <th>Completion</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in week_reports %}
+                        <tr style="border-color:var(--border)">
+                            <td class="px-4 py-3 fw-600" style="font-weight:600">{{ r.date|date:"l, M d" }}</td>
+                            <td>{{ r.sessions_completed }}/{{ r.sessions_total }}</td>
+                            <td>{{ r.hours_studied|floatformat:1 }}h</td>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    <div class="progress flex-grow-1" style="height:8px">
+                                        <div class="progress-bar" data-width="{{ r.completion_percentage }}"></div>
+                                    </div>
+                                    <span style="font-size:0.8rem;font-weight:600">{{ r.completion_percentage }}%</span>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5 text-muted">
+                <i class="bi bi-clipboard-data" style="font-size:2.5rem;opacity:0.2"></i>
+                <p class="mt-2">No study sessions recorded this week yet.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const chartEl = document.getElementById('progressChart');
+    if (chartEl) {
+        const chartLabels = JSON.parse(document.getElementById('chart-labels').textContent);
+        const chartData = JSON.parse(document.getElementById('chart-data').textContent);
+        new Chart(chartEl.getContext('2d'), {
+            type: 'line',
+            data: {
+                labels: chartLabels,
+                datasets: [{
+                    label: 'Hours Studied',
+                    data: chartData,
+                    borderColor: '#667eea',
+                    backgroundColor: 'rgba(102,126,234,0.12)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.4,
+                    pointBackgroundColor: '#667eea',
+                    pointRadius: 5,
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                scales: {
+                    x: { grid: { display: false } },
+                    y: { beginAtZero: true, grid: { color: 'rgba(150,150,150,0.08)' } }
+                }
+            }
+        });
+    }
+</script>
+{% endblock %}

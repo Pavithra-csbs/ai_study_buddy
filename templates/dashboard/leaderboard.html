@@ -1,0 +1,109 @@
+﻿{% extends 'base.html' %}
+{% block title %}Leaderboard — StudyBuddy AI{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="fw-700 mb-1" style="font-weight:700">
+                <i class="bi bi-trophy-fill me-2" style="color:#f6c90e"></i>Global Leaderboard
+            </h4>
+            <p class="text-muted mb-0">Top 50 students based on total points</p>
+        </div>
+        <a href="{% url 'dashboard:home' %}" class="btn btn-outline-primary btn-sm">
+            <i class="bi bi-arrow-left me-1"></i> Back to Dashboard
+        </a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0 mb-4" style="border-radius:var(--radius)">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead style="background:rgba(102,126,234,0.05)">
+                                <tr>
+                                    <th class="ps-4 py-3" style="width:100px">Rank</th>
+                                    <th>Student</th>
+                                    <th>Level</th>
+                                    <th class="text-end pe-4">Total Points</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for s in students %}
+                                <tr {% if s == current_user %}style="background:rgba(102,126,234,0.08)"{% endif %}>
+                                    <td class="ps-4">
+                                        <span class="rank-badge rank-{{ forloop.counter }}" style="font-size:1.1rem">
+                                            {% if forloop.counter == 1 %}🥇{% elif forloop.counter == 2 %}🥈{% elif forloop.counter == 3 %}🥉{% else %}{{ forloop.counter }}{% endif %}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-3">
+                                            <div class="avatar avatar-sm">{{ s.username|make_list|first|upper }}</div>
+                                            <div>
+                                                <div class="fw-600" style="font-weight:600">{{ s.username }}
+                                                    {% if s == current_user %}
+                                                    <span class="badge rounded-pill ms-1" style="background:var(--gradient);color:white;font-size:0.65rem">You</span>
+                                                    {% endif %}
+                                                </div>
+                                                <div class="text-muted" style="font-size:0.75rem">🔥 {{ s.streak_days }} day streak</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-light text-dark rounded-pill px-3" style="font-size:0.75rem">Semester {{ s.semester }}</span>
+                                    </td>
+                                    <td class="text-end pe-4">
+                                        <span class="fw-700" style="font-weight:700;color:var(--primary);font-size:1.1rem">{{ s.total_points }}</span>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="4" class="text-center py-5 text-muted">No students found yet.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card gradient-primary text-white p-4 mb-4" style="border-radius:var(--radius); border:none; background:var(--gradient)">
+                <h5 class="fw-700 mb-3" style="font-weight:700">Your Standing</h5>
+                <div class="d-flex align-items-center gap-3 mb-4">
+                    <div class="avatar avatar-lg" style="background:rgba(255,255,255,0.2); border:2px solid white">{{ current_user.username|first|upper }}</div>
+                    <div>
+                        <h4 class="mb-0" style="font-weight:700">{{ current_user.username }}</h4>
+                        <p class="mb-0" style="opacity:0.9">Rank #{{ current_user.get_rank }}</p>
+                    </div>
+                </div>
+                <div class="row g-2">
+                    <div class="col-6">
+                        <div class="bg-white bg-opacity-10 rounded p-2 text-center">
+                            <div class="fw-700 h4 mb-0">{{ current_user.total_points }}</div>
+                            <div style="font-size:0.7rem; text-transform:uppercase; letter-spacing:1px">Points</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="bg-white bg-opacity-10 rounded p-2 text-center">
+                            <div class="fw-700 h4 mb-0">{{ current_user.streak_days }}</div>
+                            <div style="font-size:0.7rem; text-transform:uppercase; letter-spacing:1px">Streak</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="alert alert-info border-0 shadow-sm" style="border-radius:var(--radius); background:rgba(102,126,234,0.06)">
+                <h6 class="fw-700" style="font-weight:700"><i class="bi bi-info-circle-fill me-2"></i>How to earn points?</h6>
+                <ul class="mb-0 ps-3" style="font-size:0.85rem">
+                    <li class="mb-1">Complete study sessions (+10 pts)</li>
+                    <li class="mb-1">Score well in AI quizzes (+20 pts)</li>
+                    <li>Maintain your daily streak (+5 pts)</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,118 @@
+﻿{% extends 'base.html' %}
+{% block title %}Timetable — StudyBuddy AI{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4 px-3 px-md-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h4 class="fw-700 mb-1" style="font-weight:700;font-family:'Poppins',sans-serif">
+                <i class="bi bi-calendar3 me-2" style="color:var(--primary)"></i>Study Timetable
+            </h4>
+            <p class="text-muted mb-0">AI-generated personalized plan</p>
+        </div>
+        <div class="d-flex gap-2">
+            {% if not subjects %}
+            <a href="{% url 'users:add_subject' %}" class="btn btn-outline-primary"><i class="bi bi-plus-lg me-1"></i>Add Subjects First</a>
+            {% else %}
+            <a href="{% url 'planner:generate' %}" class="btn btn-primary pulse">
+                <i class="bi bi-magic me-1"></i>{% if timetable %}Regenerate AI Plan{% else %}Generate AI Plan{% endif %}
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Quote -->
+    <div class="quote-card mb-4">
+        <div class="quote-text">{{ quote.quote }}</div>
+        <div class="quote-author">— {{ quote.author }}</div>
+    </div>
+
+    {% if timetable %}
+    <!-- Today's Sessions -->
+    <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <span><i class="bi bi-sun-fill me-2" style="color:#fda085"></i>Today — {{ today|date:"l, F d" }}</span>
+            <span class="badge rounded-pill px-3" style="background:var(--gradient);color:white">
+                {{ today_sessions|length }} session{{ today_sessions|length|pluralize }}
+            </span>
+        </div>
+        <div class="card-body">
+            {% if today_sessions %}
+            {% for s in today_sessions %}
+            <div class="session-item {% if s.is_completed %}completed{% endif %} d-flex align-items-center justify-content-between">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="d-flex align-items-center justify-content-center rounded-circle" data-bordercolor="{{ s.subject.color }}" style="width:42px;height:42px;border:2px solid;flex-shrink:0;background-color:rgba(102,126,234,0.1)">
+                        <i class="bi bi-book" data-color="{{ s.subject.color }}"></i>
+                    </div>
+                    <div>
+                        <div class="fw-600" style="font-weight:600">{{ s.subject.name }}</div>
+                        <div class="text-muted" style="font-size:0.82rem">
+                            {% if s.start_time %}🕐 {{ s.start_time|time:"g:i A" }} · {% endif %}⏱ {{ s.duration_hours }}h {% if s.notes %}<br><span class="text-muted">📖 {{ s.notes }}</span>{% endif %}
+                        </div>
+                    </div>
+                </div>
+                <a href="{% url 'planner:complete_session' s.id %}" class="btn btn-sm {% if s.is_completed %}btn-success{% else %}btn-outline-primary{% endif %}">
+                    <i class="bi bi-{% if s.is_completed %}check-circle-fill{% else %}circle{% endif %} me-1"></i>{{ s.is_completed|yesno:"Done,Mark Done" }}
+                </a>
+            </div>
+            {% endfor %}
+            {% else %}
+            <div class="text-center py-4 text-muted">
+                <i class="bi bi-emoji-sunglasses" style="font-size:2.5rem;opacity:0.3"></i>
+                <p class="mt-2">No sessions planned for today. Enjoy your free time! 🎉</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Upcoming Sessions -->
+    {% if upcoming_sessions %}
+    <div class="card">
+        <div class="card-header"><i class="bi bi-calendar-week-fill me-2" style="color:var(--primary)"></i>Upcoming Sessions</div>
+        <div class="card-body">
+            {% regroup upcoming_sessions by date as sessions_by_date %}
+            {% for group in sessions_by_date %}
+            <div class="mb-3">
+                <div class="fw-600 mb-2" style="font-weight:600;color:var(--primary);font-size:0.88rem;letter-spacing:0.5px">
+                    {{ group.grouper|date:"l, F d" }}
+                </div>
+                {% for s in group.list %}
+                <div class="session-item d-flex align-items-center justify-content-between" style="margin-left:1rem">
+                    <div class="d-flex align-items-center gap-2">
+                        <div class="rounded-circle" data-bgcolor="{{ s.subject.color }}" style="width:8px;height:8px;flex-shrink:0"></div>
+                        <div>
+                            <span class="fw-600" style="font-weight:600;font-size:0.9rem">{{ s.subject.name }}</span>
+                            <span class="text-muted ms-2" style="font-size:0.8rem">{{ s.duration_hours }}h {% if s.notes %}· {{ s.notes }}{% endif %}</span>
+                        </div>
+                    </div>
+                    {% if s.start_time %}<span class="text-muted" style="font-size:0.8rem">{{ s.start_time|time:"g:i A" }}</span>{% endif %}
+                </div>
+                {% endfor %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% else %}
+    <!-- No timetable state -->
+    <div class="card">
+        <div class="card-body text-center py-5">
+            <div class="mb-3" style="font-size:5rem">📅</div>
+            <h4 class="fw-700" style="font-weight:700">No timetable yet</h4>
+            <p class="text-muted mb-4">Let AI create a personalized study plan based on your subjects and exam dates.</p>
+            {% if subjects %}
+            <a href="{% url 'planner:generate' %}" class="btn btn-primary btn-lg pulse">
+                <i class="bi bi-magic me-2"></i>Generate My AI Study Plan
+            </a>
+            {% else %}
+            <a href="{% url 'users:add_subject' %}" class="btn btn-primary btn-lg">
+                <i class="bi bi-plus-circle me-2"></i>Add Subjects to Get Started
+            </a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

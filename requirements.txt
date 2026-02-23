@@ -1,0 +1,12 @@
+Django==4.2.7
+djangorestframework==3.14.0
+django-cors-headers==4.3.1
+Pillow==10.1.0
+python-dotenv==1.0.0
+openai==1.6.1
+psycopg2-binary==2.9.9
+requests==2.31.0
+whitenoise==6.6.0
+django-crispy-forms==2.1
+crispy-bootstrap5==0.7
+APScheduler==3.10.4

@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}Quiz History — StudyBuddy AI{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <a href="{% url 'quiz:home' %}" class="btn btn-link text-muted p-0 mb-3"><i class="bi bi-arrow-left me-1"></i> Back
+        to Quiz Hub</a>
+    <h4 class="fw-700 mb-4" style="font-weight:700;font-family:'Poppins',sans-serif">
+        <i class="bi bi-clock-history me-2" style="color:var(--primary)"></i>Full Quiz History
+    </h4>
+    <div class="card">
+        <div class="card-body p-0">
+            {% if attempts %}
+            <div class="table-responsive">
+                <table class="table mb-0" style="color:var(--text)">
+                    <thead style="background:rgba(102,126,234,0.06)">
+                        <tr>
+                            <th class="px-4 py-3">Topic</th>
+                            <th>Subject</th>
+                            <th>Score</th>
+                            <th>Grade</th>
+                            <th>Date</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for a in attempts %}
+                        <tr style="border-color:var(--border)">
+                            <td class="px-4 py-3 fw-600" style="font-weight:600">{{ a.quiz.topic }}</td>
+                            <td class="text-muted">{{ a.quiz.subject_name }}</td>
+                            <td>
+                                <span class="fw-700" style="font-weight:700">{{ a.score }}/{{ a.total_questions
+                                    }}</span>
+                                ({{ a.percentage|floatformat:0 }}%)
+                            </td>
+                            <td>
+                                <span class="badge rounded-pill px-3"
+                                    data-bg="{% if a.percentage >= 70 %}var(--gradient-green){% else %}var(--gradient-warm){% endif %}"
+                                    data-color="{% if a.percentage >= 70 %}#1a202c{% else %}white{% endif %}">
+                                    {{ a.grade }}</span>
+                            </td>
+                            <td class="text-muted" style="font-size:0.85rem">{{ a.completed_at|date:"M d, Y" }}</td>
+                            <td><a href="{% url 'quiz:results' a.id %}"
+                                    class="btn btn-sm btn-outline-primary">Review</a></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-5 text-muted">
+                <i class="bi bi-journal-x" style="font-size:3rem;opacity:0.2"></i>
+                <p class="mt-3">No quiz history yet.</p>
+                <a href="{% url 'quiz:generate' %}" class="btn btn-primary">Take your first quiz →</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

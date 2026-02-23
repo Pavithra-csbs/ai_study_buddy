@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}Add Subject — StudyBuddy AI{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width: 600px">
+    <a href="{% url 'users:profile' %}" class="btn btn-link text-muted p-0 mb-3"><i class="bi bi-arrow-left me-1"></i>
+        Back to Profile</a>
+    <div class="card">
+        <div class="card-header"><i class="bi bi-book-fill me-2" style="color:var(--primary)"></i>Add New Subject</div>
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label fw-600" style="font-weight:600">Subject Name</label>
+                    {{ form.name }}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-600" style="font-weight:600">Exam Date</label>
+                    {{ form.exam_date }}
+                </div>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-600" style="font-weight:600">Priority</label>
+                        {{ form.priority }}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-600" style="font-weight:600">Difficulty (1–10)</label>
+                        {{ form.difficulty }}
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label class="form-label fw-600" style="font-weight:600">Subject Color</label>
+                    <div class="d-flex gap-2 flex-wrap mt-1">
+                        {% for color in form.COLORS %}
+                        <div class="color-option" data-bgcolor="{{ color }}"
+                            style="width:32px;height:32px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:all 0.2s"
+                            onclick="selectColor('{{ color }}', this)"></div>
+                        {% endfor %}
+                    </div>
+                    {{ form.color }}
+                </div>
+                <button type="submit" class="btn btn-primary w-100"><i class="bi bi-plus-circle-fill me-2"></i>Add
+                    Subject</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+    function selectColor(color, el) {
+        document.querySelectorAll('.color-option').forEach(x => x.style.borderColor = 'transparent');
+        el.style.borderColor = '#1a202c';
+        document.getElementById('id_color').value = color;
+    }
+</script>
+{% endblock %}
